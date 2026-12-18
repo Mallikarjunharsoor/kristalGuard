@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// User roles
+enum UserRole {
+  ADMIN
+  BASE_COMMANDER
+  LOGISTICS_OFFICER
+}
+
+// System users
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(LOGISTICS_OFFICER)
+  baseId       String?
+  base         Base?    @relation(fields: [baseId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Military bases
+model Base {
+  id        String   @id @default(uuid())
+  name      String
+  code      String   @unique
+  location  String
+  users     User[]
+  inventory Inventory[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Military assets
+model Asset {
+  id          String   @id @default(uuid())
+  name        String
+  assetCode   String   @unique
+  category    String
+  description String?
+  unit        String
+  inventory  Inventory[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// Inventory at each base
+model Inventory {
+  id               String   @id @default(uuid())
+  baseId           String
+  assetId          String
+  base             Base     @relation(fields: [baseId], references: [id])
+  asset            Asset    @relation(fields: [assetId], references: [id])
+  quantityOnHand   Int      @default(0)
+  quantityAssigned Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([baseId, assetId])
+}
