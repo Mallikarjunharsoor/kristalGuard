@@ -15,7 +15,7 @@ const loginSchema = z.object({
     password: z.string().min(1)
 });
 
-// REGISTER USER
+// Register user
 export const registerUser = async (req, res) => {
     try {
         const validation = registerSchema.safeParse(req.body);
@@ -74,7 +74,7 @@ export const registerUser = async (req, res) => {
 };
 
 
-// LOGIN USER
+// Login user
 export const loginUser = async (req, res) => {
     try {
         const validation = loginSchema.safeParse(req.body);
@@ -151,7 +151,7 @@ export const loginUser = async (req, res) => {
 };
 
 
-// LOGOUT USER
+// Logout user
 export const logoutUser = (req, res) => {
     res.clearCookie("token", {
         httpOnly: true,

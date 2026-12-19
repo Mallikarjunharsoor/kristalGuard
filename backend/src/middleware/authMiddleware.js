@@ -32,7 +32,7 @@ export const protect = (req, res, next) => {
 };
 
 
-// Role-based authorization
+// Role authorization
 export const authorizeRoles = (...allowedRoles) => {
     return (req, res, next) => {
 
