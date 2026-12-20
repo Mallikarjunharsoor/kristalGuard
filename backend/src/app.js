@@ -7,6 +7,9 @@ import baseRoutes from "./routes/baseRoutes.js";
 import prisma from "./config/prisma.js";
 import authRoutes from "./routes/authRoutes.js";
 import assetRoutes from "./routes/assetRoutes.js";
+import inventoryRoutes from "./routes/inventoryRoutes.js";
+import purchaseRoutes from "./routes/purchaseRoutes.js";
+import transferRoutes from "../src/routes/transferRoutes.js";
 
 const app = express();
 
@@ -50,4 +53,7 @@ app.get("/api/health", async (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/bases", baseRoutes);
 app.use("/api/assets", assetRoutes);
+app.use("/api/inventory", inventoryRoutes);
+app.use("/api/purchases", purchaseRoutes);
+app.use("/api/transfer", transferRoutes);
 export default app;

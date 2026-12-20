@@ -5,6 +5,8 @@ export const protect = (req, res, next) => {
         const token = req.cookies.token;
 
         if (!token) {
+            console.log("Cookie header present:", Boolean(req.headers.cookie));
+            console.log("Parsed token present:", Boolean(req.cookies?.token));
             return res.status(401).json({
                 success: false,
                 message: "Authentication required. Please log in."
