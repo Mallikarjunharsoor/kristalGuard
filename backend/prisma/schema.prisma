@@ -27,6 +27,8 @@ model User {
   recordedPurchases Purchase[]
   stockMovements StockMovement[]
   initiatedTransfers Transfer[]
+  createdAssignments Assignment[]
+  recordedExpenditures Expenditure[]
 }
 
 // Military bases
@@ -43,6 +45,8 @@ model Base {
   stockMovements StockMovement[]
   sourceTransfers      Transfer[] @relation("SourceTransfers")
   destinationTransfers Transfer[] @relation("DestinationTransfers")
+  assignments Assignment[]
+  expenditures Expenditure[]
 }
 
 // Military assets
@@ -59,6 +63,8 @@ model Asset {
   purchases Purchase[]
   stockMovements StockMovement[]
   transfers Transfer[]
+  assignments Assignment[]
+  expenditures Expenditure[]
 }
 
 // Inventory at each base
@@ -139,4 +145,46 @@ model Transfer {
   destinationBase Base @relation("DestinationTransfers", fields: [destinationBaseId], references: [id])
   asset Asset @relation(fields: [assetId], references: [id])
   initiatedBy User @relation(fields: [initiatedById], references: [id])
+}
+
+enum AssignmentStatus {
+  ACTIVE
+  PARTIALLY_RETURNED
+  RETURNED
+}
+
+model Assignment {
+ id  String @id @default(uuid()) 
+ baseId String
+ base   Base @relation(fields: [baseId], references: [id])
+ assetId String
+ asset   Asset @relation(fields: [assetId], references: [id])
+ quantity  Int
+ quantityReturned  Int @default(0)
+ assignedTo  String
+ purpose  String
+ assignmentDate  DateTime @default(now())
+ expectedReturnDate  DateTime?
+ referenceNumber  String @unique
+ status  AssignmentStatus @default(ACTIVE)
+ assignedById  String
+ assignedBy   User @relation(fields: [assignedById], references: [id])
+ createdAt  DateTime @default(now())
+ updatedAt DateTime @updatedAt
+}
+
+model Expenditure {
+   id String @id @default(uuid())
+   baseId String
+   base   Base @relation(fields: [baseId], references: [id])
+   assetId String
+   asset   Asset @relation(fields: [assetId], references: [id])
+   quantity Int
+   reason String
+   expenditureDate DateTime @default(now())
+   referenceNumber String @unique
+   recordedById String
+   recordedBy   User @relation(fields: [recordedById], references: [id])
+   createdAt DateTime @default(now())
+   updatedAt DateTime @updatedAt
 }

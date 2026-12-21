@@ -1,5 +1,6 @@
 import { createTransferSchema } from "../validations/transferValidation.js";
 import prisma from "../config/prisma.js";
+import {success, z} from "zod";
 
 export const createTransfer = async (req, res)=>{
     const validation = createTransferSchema.safeParse(req.body);
@@ -11,6 +12,32 @@ export const createTransfer = async (req, res)=>{
     }
     try{
         const {sourceBaseId, destinationBaseId, assetId, quantity, referenceNumber, transferDate } = validation.data;
+        const user = await prisma.user.findUnique({
+            where: {
+                id: req.user.userId
+            },
+            select: {
+                baseId: true
+            }
+        });
+        if(!user){
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access."
+            })
+        }
+        if(req.user.role !== "ADMIN" && !user.baseId){
+            return res.status(403).json({
+                success: false,
+                message: "No base assigned to this user."
+            })
+        }
+        if(req.user.role !== "ADMIN" && user.baseId !== sourceBaseId){
+            return res.status(403).json({
+                success: false,
+                message: "You can only initiate transfers from your assigned base."
+            })
+        }
         const isSourceBaseExists = await prisma.base.findUnique({where: {id: sourceBaseId}});
         const isDestinationBaseExists = await prisma.base.findUnique({where: {id: destinationBaseId}});
         const isAssetExists = await prisma.asset.findUnique({where: {id: assetId}});
@@ -164,7 +191,29 @@ export const createTransfer = async (req, res)=>{
 
 export const getAllTransfers = async (req, res) => {
     try {
+        const user = await prisma.user.findUnique({
+            where: {
+                id: req.user.userId
+            },
+            select: {
+                baseId: true
+            }
+        });
+        if(!user){
+            return res.status(401).json({
+                success: false,
+                message: "UnAuthorized access."
+            })
+        }
+        if(req.user.role !== "ADMIN" && !user.baseId){
+            return res.status(403).json({
+                success: false,
+                message: "You are forbidden to get transfer records."
+            })
+        }
+        const whereCondition = req.user.role === "ADMIN" ? {} : { sourceBaseId: user.baseId };
         const transfers = await prisma.transfer.findMany({
+            where: whereCondition,
             include: {
             sourceBase: true,
             destinationBase: true,
@@ -202,10 +251,30 @@ export const getTransferById = async (req, res)=>{
         })
     }
     try{
-        const transfer = await prisma.transfer.findUnique({
+        const user = await prisma.user.findUnique({
             where: {
-                id: validation.data
+                id: req.user.userId
             },
+            select: {
+                baseId: true
+            }
+        });
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access."
+            });
+        }
+
+        if (req.user.role !== "ADMIN" && !user.baseId) {
+            return res.status(403).json({
+                success: false,
+                message: "You are forbidden to access transfer records."
+            });
+        }
+        const whereCondition = req.user.role === "ADMIN" ? { id: validation.data } : { id: validation.data, sourceBaseId: user.baseId};
+        const transfer = await prisma.transfer.findFirst({
+            where: whereCondition,
             include: {
             sourceBase: true,
             destinationBase: true,

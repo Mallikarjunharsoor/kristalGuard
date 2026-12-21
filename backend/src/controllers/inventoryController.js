@@ -1,6 +1,7 @@
 import {createInventorySchema} from '../validations/inventoryValidation.js';
 import { z } from 'zod';
 import prisma from '../config/prisma.js';
+
 export const createInventory = async (req, res)=>{
     const validation = createInventorySchema.safeParse(req.body);
     if(!validation.success){
@@ -41,12 +42,37 @@ export const createInventory = async (req, res)=>{
 
 export const getAllInventory = async (req, res)=>{
     try {
+        const user = await prisma.user.findUnique({
+            where: {
+                id: req.user.userId
+            },
+            select: {
+                baseId: true
+            }
+        })
+        if(!user){
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access"
+            })
+        }
+        if(req.user.role !== "ADMIN" && !user.baseId){
+            return res.status(403).json({
+                success: false,
+                message: "No base assigned to this user."
+            })
+        }
+        const whereCondition = req.user.role === "ADMIN"? {}: { baseId: user.baseId };
         const inventory = await prisma.inventory.findMany({
+            where: whereCondition,
             include: {
                 base: true,
                 asset: true
             }
         })
+        console.log("Logged-in user:", req.user);
+        console.log("User from database:", user);
+        console.log("Where condition:", whereCondition);
         return res.status(200).json({
             success: true,
             message: "Inventory retrieved successfully",
@@ -65,9 +91,31 @@ export const getInventoryById = async (req, res)=>{
         return res.status(400).json({success: false, message: "Invalid inventory ID"});
     }
     try {
-        const inventory = await prisma.inventory.findUnique({
+        const user = await prisma.user.findUnique({
             where: {
-                id
+                id: req.user.userId
+            },
+            select: {
+                baseId: true
+            }
+        })
+        if(!user){
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access"
+            })
+        }
+        if(req.user.role !== "ADMIN" && !user.baseId){
+            return res.status(403).json({
+                success: false,
+                message: "No base assigned to this user."
+            })
+        }
+        const whereCondition = req.user.role === "ADMIN"? {}: { baseId: user.baseId };
+        const inventory = await prisma.inventory.findFirst({
+            where: { 
+                ...whereCondition,
+                id: validation.data
             },
             include: {
                 base: true,

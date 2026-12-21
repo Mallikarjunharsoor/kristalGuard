@@ -1,4 +1,4 @@
-import { includes, success } from "zod";
+import { z } from "zod";
 import prisma from "../config/prisma.js";
 import { createPurchaseSchema } from "../validations/purchaseValidation.js";
 
@@ -12,7 +12,33 @@ export const createPurchase = async (req, res)=>{
     }
     try{
         const user = req.user.userId;
+        const userData = await prisma.user.findUnique({
+            where: {
+                id: user
+            },
+            select: {
+                baseId: true
+            }
+        });
+        if(!userData){
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access."
+            })
+        }
+        if(req.user.role !== "ADMIN" && !userData.baseId){
+            return res.status(403).json({
+                success: false,
+                message: "No base assigned to this user."
+            })
+        }
         const {baseId, assetId, quantity, unitCost, supplier, purchaseDate, referenceNumber}  = validation.data;
+        if(req.user.role !== "ADMIN" && userData.baseId !== baseId){
+            return res.status(403).json({
+                success: false,
+                message: "You can only create purchases for your assigned base."
+            })
+        }
         const isBaseExists = await prisma.base.findUnique({where: {id: baseId}});
         const isAssetExists = await prisma.asset.findUnique({where: {id: assetId}});
         if(!isBaseExists){
@@ -104,31 +130,53 @@ const purchase = await prisma.$transaction(async (tx) => {
 
 export const getAllPurchases = async (req, res)=>{
     try{
+        const user = await prisma.user.findUnique({
+            where: {
+                id: req.user.userId
+            },
+            select: {
+                baseId: true
+            }
+        });
+        if(!user){
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access"
+            })
+        }
+        if(req.user.role !== "ADMIN" && !user.baseId){
+            return res.status(403).json({
+                success: false,
+                message: "No base assigned to this user."
+            })
+        }
+        const whereCondition = req.user.role === "ADMIN" ? {} : { baseId: user.baseId };
         const purchases = await prisma.purchase.findMany({
-    select: {
-        id: true,
-        baseId: true,
-        assetId: true,
-        quantity: true,
-        unitCost: true,
-        totalCost: true,
-        supplier: true,
-        purchaseDate: true,
-        referenceNumber: true,
-        recordedById: true,
-        base: true,
-        asset: true,
-
-        recordedBy: {
+            where: whereCondition,
             select: {
                 id: true,
-                name: true,
-                email: true,
-                role: true
+                baseId: true,
+                assetId: true,
+                quantity: true,
+                unitCost: true,
+                totalCost: true,
+                supplier: true,
+                purchaseDate: true,
+                referenceNumber: true,
+                recordedById: true,
+                base: true,
+                asset: true,
+
+                recordedBy: {
+                    select: {
+                        id: true,
+                        name: true,
+                        email: true,
+                        role: true
+                    }
+                }
             }
-        }
-    }
-});
+        });
         return res.status(200).json({
             success: true,
             message: "Purchases retrived successfully.",
@@ -150,10 +198,30 @@ export const getPurchaseById = async(req, res)=>{
         return res.status(400).json({success: false, message : validation.error.issues })
     }
     try {
-        const purchases = await prisma.purchase.findUnique({
+        const user = await prisma.user.findUnique({
             where: {
-            id: id
+                id: req.user.userId
             },
+            select: {
+                baseId: true
+            }
+        });
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized access"
+            });
+        }
+
+        if (req.user.role !== "ADMIN" && !user.baseId) {
+            return res.status(403).json({
+                success: false,
+                message: "No base assigned to this user."
+            });
+        }
+        const whereCondition = req.user.role === "ADMIN" ? { id: validation.data } : { id: validation.data, baseId: user.baseId};
+        const purchases = await prisma.purchase.findFirst({
+            where: whereCondition,
             include: {
                 base: true,
                 asset: true,

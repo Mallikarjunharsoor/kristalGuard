@@ -10,7 +10,9 @@ import assetRoutes from "./routes/assetRoutes.js";
 import inventoryRoutes from "./routes/inventoryRoutes.js";
 import purchaseRoutes from "./routes/purchaseRoutes.js";
 import transferRoutes from "../src/routes/transferRoutes.js";
-
+import assignmentRoutes from "../src/routes/assignmentRoutes.js";
+import expenditureRoutes from "../src/routes/expenditureRoutes.js";
+import stockMovementsRoutes from "../src/routes/stockMovementRoutes.js";
 const app = express();
 
 app.use(helmet());
@@ -56,4 +58,7 @@ app.use("/api/assets", assetRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/purchases", purchaseRoutes);
 app.use("/api/transfer", transferRoutes);
+app.use("/api/assignment", assignmentRoutes);
+app.use("/api/expenditure", expenditureRoutes);
+app.use("/api/stock-movements", stockMovementsRoutes);
 export default app;
