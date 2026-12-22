@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import SideBar from './SideBar'
-import Navbar from './NavBar'
+import Navbar from './Navbar'
 
 function MainLayout() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
