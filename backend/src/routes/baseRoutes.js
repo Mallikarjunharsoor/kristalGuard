@@ -6,7 +6,7 @@ const router = express.Router();
 
 router.post('/', protect, authorizeRoles('ADMIN'), createBase);
 router.get('/:id', protect, authorizeRoles('ADMIN'), getBaseById);
-router.get('/', protect, authorizeRoles('ADMIN'), getAllBases);
+router.get('/', protect, authorizeRoles('ADMIN', 'BASE_COMMANDER', 'LOGISTICS_OFFICER'), getAllBases);
 router.patch('/:id', protect, authorizeRoles('ADMIN'), updateBase);
 router.delete('/:id', protect, authorizeRoles('ADMIN'), deleteBase);
 export default router;

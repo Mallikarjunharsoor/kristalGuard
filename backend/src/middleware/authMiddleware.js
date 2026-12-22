@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
+import prisma from "../config/prisma.js";
 
-export const protect = (req, res, next) => {
+export const protect = async (req, res, next) => {
     try {
         const token = req.cookies.token;
 
@@ -18,9 +19,26 @@ export const protect = (req, res, next) => {
             process.env.JWT_SECRET
         );
 
+        const user = await prisma.user.findUnique({
+            where: {
+                id: decoded.userId
+            },
+            select: {
+                id: true,
+                role: true
+            }
+        });
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "User account not found."
+            });
+        }
+
         req.user = {
-            userId: decoded.userId,
-            role: decoded.role
+            userId: user.id,
+            role: user.role
         };
 
         next();

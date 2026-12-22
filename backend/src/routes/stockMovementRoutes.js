@@ -4,6 +4,6 @@ import express from "express";
 
 const router = express.Router();
 router.get("/", protect, authorizeRoles('ADMIN'), getAllStockMovements);
-router.get("/:id", protect, authorizeRoles('ADMIN', 'BASE_COMMANDER', 'LOGISTICS_OFFICER'), getStockMovementById);
+router.get("/:id", protect, authorizeRoles('ADMIN'), getStockMovementById);
 
 export default router;

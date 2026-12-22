@@ -119,7 +119,8 @@ if (updateInventory.count === 0) {
                 quantity,
                 referenceId: newAssignment.id,
                 recordedById: userId,
-                notes: `Assets assigned to ${assignedTo}`
+                notes: `Assets assigned to ${assignedTo}`,
+                occurredAt: newAssignment.assignmentDate
             }
         });
         return newAssignment;
@@ -408,7 +409,8 @@ try{
                 quantity,
                 referenceId: returnAssignment.id,
                 recordedById: req.user.userId,
-                notes: `Returned ${quantity} assets from assignment ${returnAssignment.referenceNumber}`
+                notes: `Returned ${quantity} assets from assignment ${returnAssignment.referenceNumber}`,
+                occurredAt: new Date()
             }
         });
 

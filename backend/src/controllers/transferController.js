@@ -1,6 +1,6 @@
 import { createTransferSchema } from "../validations/transferValidation.js";
 import prisma from "../config/prisma.js";
-import {success, z} from "zod";
+import {z} from "zod";
 
 export const createTransfer = async (req, res)=>{
     const validation = createTransferSchema.safeParse(req.body);
@@ -140,7 +140,8 @@ export const createTransfer = async (req, res)=>{
                 quantity,
                 referenceId: newTransfer.id,
                 recordedById: userId,
-                notes: "Stock transferred to another base"
+                notes: "Stock transferred to another base",
+                occurredAt: newTransfer.transferDate
             }
         });
 
@@ -152,7 +153,8 @@ export const createTransfer = async (req, res)=>{
                 quantity,
                 referenceId: newTransfer.id,
                 recordedById: userId,
-                notes: "Stock received from another base"
+                notes: "Stock received from another base",
+                occurredAt: newTransfer.transferDate
             }
         });
         return newTransfer;
@@ -211,7 +213,7 @@ export const getAllTransfers = async (req, res) => {
                 message: "You are forbidden to get transfer records."
             })
         }
-        const whereCondition = req.user.role === "ADMIN" ? {} : { sourceBaseId: user.baseId };
+        const whereCondition = req.user.role === "ADMIN" ? {} : { OR: [{ sourceBaseId: user.baseId },{ destinationBaseId: user.baseId }]};
         const transfers = await prisma.transfer.findMany({
             where: whereCondition,
             include: {
@@ -272,7 +274,7 @@ export const getTransferById = async (req, res)=>{
                 message: "You are forbidden to access transfer records."
             });
         }
-        const whereCondition = req.user.role === "ADMIN" ? { id: validation.data } : { id: validation.data, sourceBaseId: user.baseId};
+        const whereCondition = req.user.role === "ADMIN" ? {id: validation.data} : {id: validation.data, OR: [{sourceBaseId: user.baseId },{ destinationBaseId: user.baseId }]};
         const transfer = await prisma.transfer.findFirst({
             where: whereCondition,
             include: {

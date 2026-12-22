@@ -1,0 +1,5 @@
+-- AlterEnum
+ALTER TYPE "MovementType" ADD VALUE 'OPENING_BALANCE';
+
+-- AlterTable
+ALTER TABLE "StockMovement" ADD COLUMN     "occurredAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

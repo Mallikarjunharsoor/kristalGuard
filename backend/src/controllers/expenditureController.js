@@ -1,5 +1,6 @@
 import { createExpenditureSchema } from "../validations/expenditureValidation.js";
 import prisma from "../config/prisma.js";
+import { z } from "zod";
 
 
 export const createExpenditure = async (req, res)=> {
@@ -117,7 +118,8 @@ if (req.user.role !== "ADMIN" && user.baseId !== baseId) {
                 quantity,
                 referenceId: newExpenditure.id,
                 recordedById: req.user.userId,
-                notes: reason
+                notes: reason,
+                occurredAt: newExpenditure.expenditureDate
             }
         });
         return newExpenditure;

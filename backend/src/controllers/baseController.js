@@ -42,22 +42,33 @@ export const createBase = async (req, res)=>{
 }
 }
 
-export const getAllBases = async (req, res)=>{
-    try{
-    const bases = await prisma.base.findMany();
-    return res.status(200).json({
-        success: true,
-        message: "Bases retrieved successfully",
-        bases
-    });
-    } catch(error){
+
+export const getAllBases = async (req, res) => {
+    try {
+        const whereCondition =
+            req.user.role === 'ADMIN'
+                ? {}
+                : { id: req.user.baseId };
+
+        const bases = await prisma.base.findMany({
+            where: whereCondition
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Bases retrieved successfully",
+            bases
+        });
+
+    } catch (error) {
         console.error("Get all bases error:", error);
+
         return res.status(500).json({
             success: false,
-            message: "error retrieving bases"
-        })
+            message: "Error retrieving bases"
+        });
     }
-}
+};
 
 export const getBaseById = async (req, res)=>{
     const {id} = req.params;

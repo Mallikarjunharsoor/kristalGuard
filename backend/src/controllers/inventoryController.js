@@ -21,14 +21,35 @@ export const createInventory = async (req, res)=>{
         if(isInventoryExists){
             return res.status(409).json({success: false, message: "Inventory already exists for this base and asset combination"});
         }
-        const inventory = await prisma.inventory.create({
+        const inventory = await prisma.$transaction(async (tx) => {
+
+    // 1. Create inventory
+    const newInventory = await tx.inventory.create({
+        data: {
+            baseId,
+            assetId,
+            quantityOnHand,
+            quantityAssigned
+        }
+    });
+
+    // 2. Record opening balance
+    if (quantityOnHand > 0) {
+        await tx.stockMovement.create({
             data: {
                 baseId,
                 assetId,
-                quantityOnHand,
-                quantityAssigned
+                movementType: "OPENING_BALANCE",
+                quantity: quantityOnHand,
+                recordedById: req.user.userId,
+                notes: "Initial inventory opening balance",
+                occurredAt: newInventory.createdAt
             }
-        })
+        });
+    }
+
+    return newInventory;
+});
         return res.status(201).json({success: true, message: "Inventory created successfully", inventory});
     } catch(error){
         if(error.code === 'P2002'){
@@ -136,37 +157,3 @@ export const getInventoryById = async (req, res)=>{
     }
 }
 
-// export const updateInventory = async (req, res)=>{
-//     const { id } = req.params;
-//     const validation = z.string().uuid().safeParse(id);
-//     if(!validation.success){
-//         return res.status(400).json({success: false, message: "Invalid inventory ID"});
-//     }
-//     try{
-//         const {quantityOnHand, quantityAssigned} = req.body;
-//         const inventoryExists = await prisma.inventory.findUnique({
-//             where: {
-//                 id
-//             }
-//         })
-//         if(!inventoryExists){
-//             return res.status(404).json({success: false, message: "Inventory not found"});
-//         }
-//         const Inventory = await prisma.inventory.update({
-//             where: {
-//                 id
-//             },
-//             data: {
-//                 quantityOnHand,
-//                 quantityAssigned
-//             }
-//         })
-//         return res.status(200).json({
-//             success: true, 
-//             message: "Inventory updated successfully", 
-//             Inventory});
-//     } catch(error){
-//         console.error(error);
-//         return res.status(500).json({success: false, message: "Internal server error"});
-//     }
-// }

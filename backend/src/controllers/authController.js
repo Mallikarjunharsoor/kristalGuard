@@ -1,9 +1,10 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
-
 import prisma from "../config/prisma.js";
 
+const TOKEN_EXPIRY = "1d";
+const COOKIE_MAX_AGE = 24 * 60 * 60 * 1000;
 const registerSchema = z.object({
     name: z.string().min(2),
     email: z.string().email(),
@@ -118,7 +119,7 @@ export const loginUser = async (req, res) => {
             },
             process.env.JWT_SECRET,
             {
-                expiresIn: process.env.JWT_EXPIRES_IN || "1d"
+                expiresIn: TOKEN_EXPIRY
             }
         );
 
@@ -126,7 +127,7 @@ export const loginUser = async (req, res) => {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 24 * 60 * 60 * 1000
+            maxAge: COOKIE_MAX_AGE
         });
 
         return res.status(200).json({

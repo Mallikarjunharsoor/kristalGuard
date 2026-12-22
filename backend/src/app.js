@@ -13,7 +13,9 @@ import transferRoutes from "../src/routes/transferRoutes.js";
 import assignmentRoutes from "../src/routes/assignmentRoutes.js";
 import expenditureRoutes from "../src/routes/expenditureRoutes.js";
 import stockMovementsRoutes from "../src/routes/stockMovementRoutes.js";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
 const app = express();
+import { validateOrigin } from "./middleware/originValidation.js";
 
 app.use(helmet());
 app.use(
@@ -25,6 +27,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 app.use(morgan("dev"));
+app.use(validateOrigin);
 app.get("/", (req, res) => {
     res.json({
         message: "Welcome to KristalGuard API"
@@ -57,8 +60,9 @@ app.use("/api/bases", baseRoutes);
 app.use("/api/assets", assetRoutes);
 app.use("/api/inventory", inventoryRoutes);
 app.use("/api/purchases", purchaseRoutes);
-app.use("/api/transfer", transferRoutes);
-app.use("/api/assignment", assignmentRoutes);
-app.use("/api/expenditure", expenditureRoutes);
+app.use("/api/transfers", transferRoutes);
+app.use("/api/assignments", assignmentRoutes);
+app.use("/api/expenditures", expenditureRoutes);
 app.use("/api/stock-movements", stockMovementsRoutes);
+app.use("/api/dashboard", dashboardRoutes);
 export default app;

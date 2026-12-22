@@ -67,7 +67,7 @@ model Asset {
   expenditures Expenditure[]
 }
 
-// Inventory at each base
+// Inventory record
 model Inventory {
   id               String   @id @default(uuid())
   baseId           String
@@ -101,6 +101,7 @@ model Purchase {
 }
 
 enum MovementType {
+  OPENING_BALANCE
   PURCHASE
   TRANSFER_IN
   TRANSFER_OUT
@@ -109,6 +110,8 @@ enum MovementType {
   EXPENDITURE
 }
 
+
+// Stock Movement
 model StockMovement{
  id              String  @id @default(uuid())  
  baseId          String  
@@ -122,6 +125,7 @@ model StockMovement{
  createdAt       DateTime @default(now())
  base            Base @relation(fields: [baseId], references: [id])
  asset Asset @relation(fields: [assetId], references: [id])
+ occurredAt DateTime @default(now())
 }
 
 enum TransferStatus {
@@ -130,6 +134,7 @@ enum TransferStatus {
   REJECTED
 }
 
+// Transfer Record
 model Transfer {
   id                String  @id @default(uuid())
   sourceBaseId      String
@@ -153,6 +158,7 @@ enum AssignmentStatus {
   RETURNED
 }
 
+// Assignment record
 model Assignment {
  id  String @id @default(uuid()) 
  baseId String
@@ -173,6 +179,7 @@ model Assignment {
  updatedAt DateTime @updatedAt
 }
 
+// Expenditure record
 model Expenditure {
    id String @id @default(uuid())
    baseId String

@@ -25,8 +25,14 @@ export const getAllStockMovements = async(req, res)=>{
             });
         }
         const whereCondition = req.user.role === "ADMIN" ? {} : { baseId: user.baseId };
+        const requestedLimit = Number(req.query.limit)
+
         const stockMovements = await prisma.stockMovement.findMany({
             where: whereCondition,
+            orderBy: {
+                createdAt: 'desc'
+            },
+            ...(Number.isInteger(requestedLimit) && requestedLimit > 0 ? { take: Math.min(requestedLimit, 50) } : {}),
             include: {
                 base: true,
                 asset: true,

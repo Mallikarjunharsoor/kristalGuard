@@ -103,7 +103,8 @@ const purchase = await prisma.$transaction(async (tx) => {
                 quantity: quantity,
                 referenceId: newPurchase.id,
                 recordedById: user,
-                notes: "stock received through purchase"
+                notes: "stock received through purchase",
+                occurredAt: newPurchase.purchaseDate
             }
         })
         return newPurchase;
@@ -153,6 +154,9 @@ export const getAllPurchases = async (req, res)=>{
         const whereCondition = req.user.role === "ADMIN" ? {} : { baseId: user.baseId };
         const purchases = await prisma.purchase.findMany({
             where: whereCondition,
+            orderBy: {
+                purchaseDate: 'desc'
+            },
             select: {
                 id: true,
                 baseId: true,
