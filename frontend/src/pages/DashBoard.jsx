@@ -11,10 +11,13 @@ import {
 import { useAuth } from '../context/AuthContext'
 import StockDistribution from '../components/common/StockDistribution'
 import RecentActivity from '../components/common/RecentActivity'
+import { useNavigate } from 'react-router-dom'
+import { Users } from 'lucide-react'
 
 import StatCard from '../components/common/StatCard'
 function DashBoard() {
     const { user } = useAuth()
+    const navigate = useNavigate()
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -120,6 +123,15 @@ useEffect(() => {
                 })}
         </div>
     </div>
+    {user?.role === 'ADMIN' && (
+  <button
+    onClick={() => navigate('/users')}
+    className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#68745b] text-white hover:bg-[#59634f] transition"
+  >
+    <Users size={18} />
+    User Management
+  </button>
+)}
 
     {/* Dashboard Filters */}
 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white border border-[#e8e8e1] rounded-xl p-5">

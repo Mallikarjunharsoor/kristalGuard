@@ -1,6 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Search, X } from 'lucide-react'
+import { Search, X, Plus } from 'lucide-react'
 import api from '../services/api'
+import { useAuth } from '../context/AuthContext'
+import TransferForm from '../components/transfers/TransferForm'
 import TransferSummary from '../components/transfers/TransferSummary'
 import TransferTable from '../components/transfers/TransferTable'
 
@@ -8,6 +10,8 @@ function Transfers() {
   const [transfers, setTransfers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const { user } = useAuth()
+  const [showTransferForm, setShowTransferForm] = useState(false)
 
   // Filter states
   const [search, setSearch] = useState('')
@@ -166,15 +170,30 @@ function Transfers() {
     <div className="space-y-6">
 
       {/* Page Heading */}
-      <div>
-        <h1 className="text-2xl font-semibold text-[#292f29]">
-          Transfers
-        </h1>
+      {/* Page Heading */}
+<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h1 className="text-2xl font-semibold text-[#292f29]">
+      Transfers
+    </h1>
 
-        <p className="mt-1 text-sm text-[#777d73]">
-          Monitor and manage asset transfers between military bases.
-        </p>
-      </div>
+    <p className="mt-1 text-sm text-[#777d73]">
+      Monitor and manage asset transfers between military bases.
+    </p>
+  </div>
+
+  {(user?.role === 'ADMIN' ||
+    user?.role === 'BASE_COMMANDER' ||
+    user?.role === 'LOGISTICS_OFFICER') && (
+    <button
+      onClick={() => setShowTransferForm(true)}
+      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#68745b] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#566149]"
+    >
+      <Plus size={17} />
+      Create Transfer
+    </button>
+  )}
+</div>
 
       {/* Summary */}
       {!loading && !error && (
@@ -417,7 +436,12 @@ function Transfers() {
             </div>
           </>
         )}
-
+      {showTransferForm && (
+  <TransferForm
+    onClose={() => setShowTransferForm(false)}
+    onSuccess={fetchTransfers}
+  />
+)}
     </div>
   )
 }

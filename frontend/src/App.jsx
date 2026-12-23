@@ -13,7 +13,7 @@ import Transfers from './pages/Transfers'
 import Assignments from './pages/Assignments'
 import Expenditures from './pages/Expenditures'
 import StockMovements from './pages/StockMovements'
-
+import Users from './pages/Users'
 
 function App() {
   return (
@@ -32,15 +32,13 @@ function App() {
             <Route path="/assignments" element={<Assignments />} />
             <Route path="/expenditures" element={<Expenditures />} />
             <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+            <Route path="/users" element={<Users />} />
             <Route path="/stock-movements" element={<StockMovements />}/> </Route>
           </Route>
         </Route>
 
         {/* Default Route */}
-        <Route
-          path="/"
-          element={<Navigate to="/dashboard" replace />}
-        />
+        <Route path="/" element={<Navigate to="/dashboard" replace />}/>
 
         {/* Unknown Routes */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

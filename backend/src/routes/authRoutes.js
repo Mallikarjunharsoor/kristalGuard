@@ -4,16 +4,19 @@ import {
     registerUser,
     loginUser,
     logoutUser,
-    getCurrentUser
+    getCurrentUser,
+    getAllUsers,
+    deleteUser
 } from "../controllers/authController.js";
-import {protect} from "../middleware/authMiddleware.js";
+import {protect, authorizeRoles} from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
-router.post("/register", registerUser);
+router.post("/register", protect, authorizeRoles("ADMIN"), registerUser );
 router.post("/login", loginLimiter, loginUser);
 router.post("/logout", logoutUser);
-
+router.get("/users", getAllUsers)
 router.get("/me", protect, getCurrentUser);
+router.delete( "/users/:id", protect, authorizeRoles("ADMIN"), deleteUser);
 
 export default router;

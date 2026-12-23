@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { Search, X, Plus } from 'lucide-react'
 
 import api from '../services/api'
+import { useAuth } from '../context/AuthContext'
+import ExpenditureForm from '../components/expenditures/ExpenditureForm'
 import ExpenditureSummary from '../components/expenditures/ExpenditureSummary'
 import ExpenditureTable from '../components/expenditures/ExpenditureTable'
 
@@ -16,33 +18,34 @@ function Expenditures() {
   const [selectedAsset, setSelectedAsset] = useState('')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
-
+  const { user } = useAuth()
+  const [showExpenditureForm, setShowExpenditureForm] = useState(false)
   // Pagination
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 5
 
   // Fetch expenditures
-  useEffect(() => {
-    const fetchExpenditures = async () => {
-      try {
-        setLoading(true)
-        setError('')
+  const fetchExpenditures = async () => {
+  try {
+    setLoading(true)
+    setError('')
 
-        const response = await api.get('/expenditures')
+    const response = await api.get('/expenditures')
 
-        setExpenditures(response.data.expenditures || [])
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-          'Failed to fetch expenditure records'
-        )
-      } finally {
-        setLoading(false)
-      }
-    }
+    setExpenditures(response.data.expenditures || [])
+  } catch (err) {
+    setError(
+      err.response?.data?.message ||
+      'Failed to fetch expenditure records'
+    )
+  } finally {
+    setLoading(false)
+  }
+}
 
-    fetchExpenditures()
-  }, [])
+useEffect(() => {
+  fetchExpenditures()
+}, [])
 
   // Summary calculations
   const totalExpenditures = expenditures.length
@@ -148,15 +151,28 @@ function Expenditures() {
     <div className="space-y-6">
 
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-semibold text-[#292e29]">
-          Expenditures
-        </h1>
+      {/* Page Header */}
+<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div>
+    <h1 className="text-2xl font-semibold text-[#292e29]">
+      Expenditures
+    </h1>
 
-        <p className="mt-1 text-sm text-[#777d73]">
-          Track and monitor asset expenditure across military bases.
-        </p>
-      </div>
+    <p className="mt-1 text-sm text-[#777d73]">
+      Track and monitor asset expenditure across military bases.
+    </p>
+  </div>
+
+  {(user?.role === 'ADMIN' || user?.role === 'BASE_COMMANDER') && (
+    <button
+      onClick={() => setShowExpenditureForm(true)}
+      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#68745b] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#566149]"
+    >
+      <Plus size={17} />
+      Record Expenditure
+    </button>
+  )}
+</div>
 
       {/* Summary Cards */}
       <ExpenditureSummary
@@ -338,7 +354,12 @@ function Expenditures() {
           </div>
         </div>
       )}
-
+      {showExpenditureForm && (
+  <ExpenditureForm
+    onClose={() => setShowExpenditureForm(false)}
+    onSuccess={fetchExpenditures}
+  />
+)}
     </div>
   )
 }

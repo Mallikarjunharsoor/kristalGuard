@@ -128,7 +128,8 @@ export const createTransfer = async (req, res)=>{
                 quantity: quantity,
                 referenceNumber: referenceNumber,
                 transferDate: transferDate,
-                initiatedById: userId
+                initiatedById: userId,
+                status: "COMPLETED",
             }
         })
 

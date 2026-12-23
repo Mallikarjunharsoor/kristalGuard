@@ -1,17 +1,16 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Search, X } from 'lucide-react'
 import api from '../services/api'
-
 import AssignmentSummary from '../components/assignments/AssignmentSummary'
 import AssignmentTable from '../components/assignments/AssignmentTable'
 import AssignmentDetails from '../components/assignments/AssignmentDetails'
+import { Plus, X, Search } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
+import AssignmentForm from '../components/assignments/AssignmentForm'
 
 function Assignments() {
   const [assignments, setAssignments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
-  // Modal state
   const [selectedAssignment, setSelectedAssignment] = useState(null)
 
   // Filter states
@@ -22,8 +21,9 @@ function Assignments() {
   const [endDate, setEndDate] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
 
+  const { user } = useAuth()
+  const [showAssignmentForm, setShowAssignmentForm] = useState(false)
   const itemsPerPage = 5
-
   // Fetch assignments
   const fetchAssignments = useCallback(async () => {
     try {
@@ -167,15 +167,27 @@ function Assignments() {
     <div className="space-y-6">
 
       {/* Page Heading */}
-      <div>
-        <h1 className="text-2xl font-semibold text-[#292f29]">
-          Assignments
-        </h1>
+<div className="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 className="text-2xl font-semibold text-[#292f29]">
+      Assignments
+    </h1>
 
-        <p className="mt-1 text-sm text-[#777d73]">
-          Monitor and manage asset assignments across military bases.
-        </p>
-      </div>
+    <p className="mt-1 text-sm text-[#777d73]">
+      Monitor and manage asset assignments across military bases.
+    </p>
+  </div>
+
+  {(user?.role === 'ADMIN' || user?.role === 'BASE_COMMANDER') && (
+    <button
+      onClick={() => setShowAssignmentForm(true)}
+      className="flex items-center gap-2 rounded-lg bg-[#68745b] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#56614b]"
+    >
+      <Plus size={18} />
+      Add Assignment
+    </button>
+  )}
+</div>
 
       {/* Summary */}
       {!loading && !error && (
@@ -458,7 +470,12 @@ function Assignments() {
           onClose={() => setSelectedAssignment(null)}
         />
       )}
-
+      {showAssignmentForm && (
+  <AssignmentForm
+    onClose={() => setShowAssignmentForm(false)}
+    onSuccess={fetchAssignments}
+  />
+)}
     </div>
   )
 }
