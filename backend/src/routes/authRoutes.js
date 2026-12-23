@@ -15,7 +15,7 @@ const router = express.Router();
 router.post("/register", protect, authorizeRoles("ADMIN"), registerUser );
 router.post("/login", loginLimiter, loginUser);
 router.post("/logout", logoutUser);
-router.get("/users", getAllUsers)
+router.get( "/users", protect, authorizeRoles("ADMIN"), getAllUsers);
 router.get("/me", protect, getCurrentUser);
 router.delete( "/users/:id", protect, authorizeRoles("ADMIN"), deleteUser);
 
